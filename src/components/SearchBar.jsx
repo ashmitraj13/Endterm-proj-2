@@ -1,31 +1,16 @@
-// SearchBar — Controlled input component with search icon
-import { useRef, useEffect } from 'react';
+import { MdSearch } from 'react-icons/md';
 
-function SearchBar({ value, onChange, placeholder = 'Search movies...' }) {
-  const inputRef = useRef(null);
-
-  // Focus on mount using useRef
-  useEffect(() => {
-    if (inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, []);
-
+export default function SearchBar({ value, onChange }) {
   return (
-    <div className="search-bar-wrapper">
-      <span className="search-icon">🔍</span>
+    <div className="search-wrapper">
+      <MdSearch className="search-icon" size={20} />
       <input
-        ref={inputRef}
         type="text"
-        className="search-bar"
+        className="form-control search-input"
+        placeholder="Search by company or role..."
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        id="search-bar-input"
-        autoComplete="off"
       />
     </div>
   );
 }
-
-export default SearchBar;

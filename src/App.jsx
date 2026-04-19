@@ -1,90 +1,45 @@
-// App.jsx — Main application component
-// Demonstrates: React Router, Context Providers, React.lazy, Suspense
-import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
-import { ThemeProvider } from './context/ThemeContext';
-import Navbar from './components/Navbar';
-import ProtectedRoute from './components/ProtectedRoute';
-import LoadingSpinner from './components/LoadingSpinner';
-import Login from './pages/Login';
-import Signup from './pages/Signup';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { ApplicationProvider } from './context/ApplicationContext';
+import Sidebar from './components/Sidebar';
+
+// Pages
 import Dashboard from './pages/Dashboard';
-import Watchlist from './pages/Watchlist';
+import Applications from './pages/Applications';
+import AddApplication from './pages/AddApplication';
+import Analytics from './pages/Analytics';
 
 import './App.css';
 
-// Lazy loaded pages — demonstrates React.lazy and Suspense
-const MovieDetail = lazy(() => import('./pages/MovieDetail'));
-const Analytics = lazy(() => import('./pages/Analytics'));
-
-// Suspense fallback component
-function PageLoader() {
-  return (
-    <div className="suspense-fallback">
-      <LoadingSpinner text="Loading page..." />
-    </div>
-  );
-}
-
 function App() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <Router>
-          <div className="app-layout">
-            {/* Navbar — conditionally hidden on auth pages */}
-            <Navbar />
-
-            {/* Routes */}
-            <Suspense fallback={<PageLoader />}>
-              <Routes>
-                {/* Public Routes */}
-                <Route path="/login" element={<Login />} />
-                <Route path="/signup" element={<Signup />} />
-
-                {/* Protected Routes */}
-                <Route
-                  path="/"
-                  element={
-                    <ProtectedRoute>
-                      <Dashboard />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/watchlist"
-                  element={
-                    <ProtectedRoute>
-                      <Watchlist />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/movie/:id"
-                  element={
-                    <ProtectedRoute>
-                      <MovieDetail />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/analytics"
-                  element={
-                    <ProtectedRoute>
-                      <Analytics />
-                    </ProtectedRoute>
-                  }
-                />
-
-                {/* Catch all — redirect to home */}
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </Suspense>
-          </div>
-        </Router>
-      </AuthProvider>
-    </ThemeProvider>
+    <ApplicationProvider>
+      <Router>
+        <div className="app-layout">
+          <Sidebar />
+          
+          <main className="main-content">
+            <Routes>
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/applications" element={<Applications />} />
+              <Route path="/applications/new" element={<AddApplication />} />
+              <Route path="/applications/:id" element={<AddApplication />} /> {/* Edit form */}
+              <Route path="/analytics" element={<Analytics />} />
+              <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            </Routes>
+          </main>
+        </div>
+        
+        {/* Global Toast Notifications Config */}
+        <ToastContainer 
+          position="bottom-right"
+          theme="dark"
+          toastClassName="glass-panel"
+        />
+      </Router>
+    </ApplicationProvider>
   );
 }
 

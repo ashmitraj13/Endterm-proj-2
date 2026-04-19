@@ -1,37 +1,18 @@
-// useDebounce — Custom hook for debouncing values
-// Uses useRef internally for timer management
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 
-/**
- * Debounces a value by the specified delay
- * @param {any} value - The value to debounce
- * @param {number} delay - Delay in milliseconds (default 500ms)
- * @returns {any} The debounced value
- */
-export function useDebounce(value, delay = 500) {
+export function useDebounce(value, delay) {
   const [debouncedValue, setDebouncedValue] = useState(value);
-  const timerRef = useRef(null);
 
   useEffect(() => {
-    // Clear any existing timer using ref
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-    }
-
-    // Set a new timer
-    timerRef.current = setTimeout(() => {
+    const handler = setTimeout(() => {
       setDebouncedValue(value);
     }, delay);
 
-    // Cleanup on unmount or value change
+    // Cancel the timeout if value changes (also on delay change or unmount)
     return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
+      clearTimeout(handler);
     };
   }, [value, delay]);
 
   return debouncedValue;
 }
-
-export default useDebounce;
